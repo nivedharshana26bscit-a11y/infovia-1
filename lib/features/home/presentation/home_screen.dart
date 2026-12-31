@@ -6,6 +6,7 @@ import '../../../core/widgets/infovia_logo.dart';
 import '../../../core/widgets/metric_card.dart';
 import '../../auth/data/auth_service.dart';
 import '../../auth/presentation/login_screen.dart';
+import '../../checklist/presentation/document_checklist_screen.dart';
 import '../../services/data/service_catalog.dart';
 import '../../services/domain/service_item.dart';
 import '../../services/presentation/health_scheme_screen.dart';
@@ -394,6 +395,17 @@ class _OverviewTabState extends State<_OverviewTab> {
                     avatar: const Icon(Icons.quiz_outlined, size: 18),
                     label: const Text('Quiz'),
                     onPressed: widget.onQuizTap,
+                  ),
+                  ActionChip(
+                    avatar: const Icon(Icons.checklist_rounded, size: 18),
+                    label: const Text('Checklist'),
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const DocumentChecklistScreen(),
+                        ),
+                      );
+                    },
                   ),
                   ActionChip(
                     avatar: const Icon(Icons.library_books_outlined, size: 18),

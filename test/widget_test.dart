@@ -82,6 +82,30 @@ void main() {
     expect(find.text('Layout Breakpoints'), findsOneWidget);
   });
 
+  testWidgets('Interactive document checklist works across categories',
+      (tester) async {
+    await tester.pumpWidget(const InfoviaApp());
+    await tester.pumpAndSettle(const Duration(seconds: 3));
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'demo@infovia.app');
+    await tester.enterText(fields.at(1), 'Infovia@123');
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign In'));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+
+    await tester.ensureVisible(find.text('Checklist'));
+    await tester.tap(find.text('Checklist'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Document Checklist'), findsOneWidget);
+    expect(find.text('Overall Preparation'), findsOneWidget);
+    expect(find.text('0 of 16 documents ready'), findsOneWidget);
+
+    await tester.tap(find.byType(Checkbox).first);
+    await tester.pump();
+    expect(find.text('1 of 16 documents ready'), findsOneWidget);
+  });
+
   testWidgets('Forgot password and registration navigation work',
       (tester) async {
     await tester.pumpWidget(const InfoviaApp());
