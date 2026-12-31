@@ -30,8 +30,24 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Sign In'));
     await tester.pumpAndSettle(const Duration(seconds: 1));
 
-    // Arrives at HomeScreen with personalized welcome, search & featured cards
+    // Arrives at HomeScreen with personalized welcome, services & search
     expect(find.text('Welcome, Infovia Demo'), findsOneWidget);
+    expect(find.text('Essential Services'), findsOneWidget);
+    expect(find.text('Identity Document'), findsOneWidget);
+    expect(find.text('Residence Certificate'), findsOneWidget);
+    expect(find.text('Student Service'), findsOneWidget);
+    expect(find.text('Health Scheme'), findsOneWidget);
+
+    // Navigate to Identity Document detail screen and return
+    await tester.ensureVisible(find.text('Identity Document'));
+    await tester.tap(find.text('Identity Document'));
+    await tester.pumpAndSettle();
+    expect(find.text('Required Documents'), findsOneWidget);
+    expect(find.text('0/4 ready'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
     expect(find.text('Quick Navigation'), findsOneWidget);
     expect(find.text('Featured Information'), findsOneWidget);
     expect(find.text('Smart Workspace'), findsOneWidget);

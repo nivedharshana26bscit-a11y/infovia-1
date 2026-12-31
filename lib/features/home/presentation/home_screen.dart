@@ -6,6 +6,9 @@ import '../../../core/widgets/infovia_logo.dart';
 import '../../../core/widgets/metric_card.dart';
 import '../../auth/data/auth_service.dart';
 import '../../auth/presentation/login_screen.dart';
+import '../../services/data/service_catalog.dart';
+import '../../services/domain/service_item.dart';
+import '../../services/presentation/service_detail_screen.dart';
 
 /// Responsive main shell for Infovia with Home, Topics, Quiz, and Reference.
 class HomeScreen extends StatefulWidget {
@@ -326,6 +329,12 @@ class _OverviewTabState extends State<_OverviewTab> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final query = _searchQuery.trim().toLowerCase();
+    final filteredServices = ServiceCatalog.items.where((item) {
+      if (query.isEmpty) return true;
+      return item.title.toLowerCase().contains(query) ||
+          item.category.toLowerCase().contains(query) ||
+          item.summary.toLowerCase().contains(query);
+    }).toList();
     final filteredFeatured = _featuredItems.where((item) {
       if (query.isEmpty) return true;
       return item.title.toLowerCase().contains(query) ||
@@ -403,6 +412,47 @@ class _OverviewTabState extends State<_OverviewTab> {
                   ),
                 ],
               ),
+              const SizedBox(height: 26),
+              Text('Essential Services', style: theme.textTheme.titleMedium),
+              const SizedBox(height: 10),
+              if (filteredServices.isEmpty)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Center(
+                      child: Text(
+                        'No services match "$_searchQuery".',
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    ),
+                  ),
+                )
+              else
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final columns = constraints.maxWidth >= 900
+                        ? 4
+                        : constraints.maxWidth >= 560
+                            ? 2
+                            : 1;
+                    const spacing = 12.0;
+                    final width =
+                        (constraints.maxWidth - spacing * (columns - 1)) /
+                            columns;
+
+                    return Wrap(
+                      spacing: spacing,
+                      runSpacing: spacing,
+                      children: [
+                        for (final service in filteredServices)
+                          SizedBox(
+                            width: width,
+                            child: _ServiceCard(service: service),
+                          ),
+                      ],
+                    );
+                  },
+                ),
               const SizedBox(height: 26),
               Row(
                 children: [
@@ -560,6 +610,71 @@ class _OverviewTabState extends State<_OverviewTab> {
                     ],
                   );
                 },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ServiceCard extends StatelessWidget {
+  const _ServiceCard({required this.service});
+
+  final ServiceItem service;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => ServiceDetailScreen(service: service),
+            ),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(11),
+                    decoration: BoxDecoration(
+                      color: service.color.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: Icon(service.icon, color: service.color, size: 24),
+                  ),
+                  const Spacer(),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 18,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Text(
+                service.category.toUpperCase(),
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: service.color,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(service.title, style: theme.textTheme.titleSmall),
+              const SizedBox(height: 6),
+              Text(
+                service.summary,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium,
               ),
             ],
           ),
