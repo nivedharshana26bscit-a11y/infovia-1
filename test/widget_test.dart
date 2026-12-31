@@ -38,12 +38,16 @@ void main() {
     expect(find.text('Student Service'), findsOneWidget);
     expect(find.text('Health Scheme'), findsOneWidget);
 
-    // Navigate to Identity Document detail screen and return
+    // Navigate to Identity Document detailed page and verify sections
     await tester.ensureVisible(find.text('Identity Document'));
     await tester.tap(find.text('Identity Document'));
     await tester.pumpAndSettle();
+    expect(find.text('Purpose'), findsOneWidget);
+    expect(find.text('Eligibility'), findsOneWidget);
+    expect(find.text('Benefits'), findsOneWidget);
     expect(find.text('Required Documents'), findsOneWidget);
-    expect(find.text('0/4 ready'), findsOneWidget);
+    expect(find.text('Application Procedure'), findsOneWidget);
+    expect(find.text('0/5 ready'), findsOneWidget);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
