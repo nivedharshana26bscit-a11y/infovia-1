@@ -9,6 +9,7 @@ import '../../auth/presentation/login_screen.dart';
 import '../../services/data/service_catalog.dart';
 import '../../services/domain/service_item.dart';
 import '../../services/presentation/identity_document_screen.dart';
+import '../../services/presentation/residence_certificate_screen.dart';
 import '../../services/presentation/service_detail_screen.dart';
 
 /// Responsive main shell for Infovia with Home, Topics, Quiz, and Reference.
@@ -632,12 +633,13 @@ class _ServiceCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () {
+          final Widget destination = switch (service.id) {
+            'identity-document' => const IdentityDocumentScreen(),
+            'residence-certificate' => const ResidenceCertificateScreen(),
+            _ => ServiceDetailScreen(service: service),
+          };
           Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => service.id == 'identity-document'
-                  ? const IdentityDocumentScreen()
-                  : ServiceDetailScreen(service: service),
-            ),
+            MaterialPageRoute<void>(builder: (_) => destination),
           );
         },
         child: Padding(
