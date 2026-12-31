@@ -9,6 +9,7 @@ import '../../auth/data/auth_service.dart';
 import '../../auth/presentation/login_screen.dart';
 import '../../checklist/presentation/document_checklist_screen.dart';
 import '../../profile/presentation/profile_screen.dart';
+import '../../reference/data/bookmark_store.dart';
 import '../../reference/presentation/reference_screen.dart';
 import '../../services/data/service_catalog.dart';
 import '../../services/domain/service_item.dart';
@@ -682,6 +683,28 @@ class _ServiceCard extends StatelessWidget {
                     child: Icon(service.icon, color: service.color, size: 24),
                   ),
                   const Spacer(),
+                  ListenableBuilder(
+                    listenable: BookmarkStore.instance,
+                    builder: (context, _) {
+                      final isSaved = BookmarkStore.instance.isSaved(service.id);
+                      return IconButton(
+                        tooltip: isSaved ? 'Remove bookmark' : 'Bookmark card',
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () {
+                          BookmarkStore.instance.toggle(service.id);
+                        },
+                        icon: Icon(
+                          isSaved
+                              ? Icons.bookmark_rounded
+                              : Icons.bookmark_border_rounded,
+                          size: 20,
+                          color: isSaved
+                              ? service.color
+                              : theme.colorScheme.onSurfaceVariant,
+                        ),
+                      );
+                    },
+                  ),
                   Icon(
                     Icons.arrow_forward_rounded,
                     size: 18,
