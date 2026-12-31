@@ -8,6 +8,7 @@ import '../../auth/data/auth_service.dart';
 import '../../auth/presentation/login_screen.dart';
 import '../../services/data/service_catalog.dart';
 import '../../services/domain/service_item.dart';
+import '../../services/presentation/health_scheme_screen.dart';
 import '../../services/presentation/identity_document_screen.dart';
 import '../../services/presentation/residence_certificate_screen.dart';
 import '../../services/presentation/service_detail_screen.dart';
@@ -638,6 +639,7 @@ class _ServiceCard extends StatelessWidget {
             'identity-document' => const IdentityDocumentScreen(),
             'residence-certificate' => const ResidenceCertificateScreen(),
             'student-service' => const StudentServiceScreen(),
+            'health-scheme' => const HealthSchemeScreen(),
             _ => ServiceDetailScreen(service: service),
           };
           Navigator.of(context).push(
