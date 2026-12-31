@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
-import 'features/home/presentation/home_screen.dart';
+import 'features/splash/presentation/splash_screen.dart';
 
 /// Root widget for the Infovia application with dynamic theme mode support.
 class InfoviaApp extends StatefulWidget {
@@ -28,7 +28,7 @@ class _InfoviaAppState extends State<InfoviaApp> {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: _themeMode,
-      home: HomeScreen(
+      home: SplashScreen(
         themeMode: _themeMode,
         onThemeModeChanged: _updateThemeMode,
       ),
