@@ -111,6 +111,14 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                         ),
                         label: Text(service.eligibility),
                       ),
+                      Chip(
+                        avatar: Icon(
+                          Icons.assignment_turned_in_outlined,
+                          size: 18,
+                          color: service.color,
+                        ),
+                        label: Text(service.basicQualification),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 24),
