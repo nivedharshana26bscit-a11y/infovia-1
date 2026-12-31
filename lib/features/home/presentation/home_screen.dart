@@ -11,6 +11,7 @@ import '../../services/domain/service_item.dart';
 import '../../services/presentation/identity_document_screen.dart';
 import '../../services/presentation/residence_certificate_screen.dart';
 import '../../services/presentation/service_detail_screen.dart';
+import '../../services/presentation/student_service_screen.dart';
 
 /// Responsive main shell for Infovia with Home, Topics, Quiz, and Reference.
 class HomeScreen extends StatefulWidget {
@@ -636,6 +637,7 @@ class _ServiceCard extends StatelessWidget {
           final Widget destination = switch (service.id) {
             'identity-document' => const IdentityDocumentScreen(),
             'residence-certificate' => const ResidenceCertificateScreen(),
+            'student-service' => const StudentServiceScreen(),
             _ => ServiceDetailScreen(service: service),
           };
           Navigator.of(context).push(
