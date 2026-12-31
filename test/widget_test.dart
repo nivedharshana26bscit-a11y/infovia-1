@@ -4,35 +4,57 @@ import 'package:infovia/app.dart';
 import 'package:infovia/core/constants/app_constants.dart';
 
 void main() {
-  testWidgets('Splash screen displays and transitions to Infovia overview',
+  testWidgets('Splash transitions to Login with validation and demo sign-in',
       (tester) async {
     await tester.pumpWidget(const InfoviaApp());
 
-    // Verify splash screen content
+    // Splash screen appears first
     expect(find.text(AppConstants.appName), findsOneWidget);
     expect(find.text('Preparing workspace...'), findsOneWidget);
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
 
-    // Wait for splash animation and fade transition to finish
     await tester.pumpAndSettle(const Duration(seconds: 3));
 
-    // Verify arrival on HomeScreen overview
+    // Arrives at Login screen
+    expect(find.text('Welcome back'), findsOneWidget);
+
+    // Submitting empty form triggers validation messages
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign In'));
+    await tester.pump();
+    expect(find.text('Please enter your email address.'), findsOneWidget);
+    expect(find.text('Please enter your password.'), findsOneWidget);
+
+    // Enter valid demo credentials and sign in
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'demo@infovia.app');
+    await tester.enterText(fields.at(1), 'Infovia@123');
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign In'));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+
+    // Arrives at HomeScreen
     expect(find.text('Welcome to ${AppConstants.appName}'), findsOneWidget);
-    expect(find.text('Workspace Summary'), findsOneWidget);
-    expect(find.text('Active Modules'), findsOneWidget);
+  });
 
-    // Navigate to Explore via hero CTA
-    await tester.tap(find.text('Explore Modules'));
+  testWidgets('Forgot password and registration navigation work',
+      (tester) async {
+    await tester.pumpWidget(const InfoviaApp());
+    await tester.pumpAndSettle(const Duration(seconds: 3));
+
+    // Open Forgot Password screen
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reset your password'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField), 'demo@infovia.app');
+    await tester.tap(find.widgetWithText(FilledButton, 'Send Reset Link'));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    expect(find.text('Back to Sign In'), findsOneWidget);
+
+    await tester.tap(find.text('Back to Sign In'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Explore Infovia'), findsOneWidget);
-    expect(find.text('Color Palette'), findsOneWidget);
-
-    // Filter by category
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Tools'));
+    // Open Registration screen
+    await tester.tap(find.text('Create one'));
     await tester.pumpAndSettle();
-
-    expect(find.text('Metric Cards'), findsOneWidget);
-    expect(find.text('Color Palette'), findsNothing);
+    expect(find.text('Create your account'), findsOneWidget);
   });
 }

@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
+import 'features/auth/data/auth_service.dart';
 import 'features/splash/presentation/splash_screen.dart';
 
-/// Root widget for the Infovia application with dynamic theme mode support.
+/// Root widget for the Infovia application with auth and theme state.
 class InfoviaApp extends StatefulWidget {
   const InfoviaApp({super.key});
 
@@ -13,6 +14,7 @@ class InfoviaApp extends StatefulWidget {
 }
 
 class _InfoviaAppState extends State<InfoviaApp> {
+  final AuthService _authService = AuthService();
   ThemeMode _themeMode = ThemeMode.system;
 
   void _updateThemeMode(ThemeMode mode) {
@@ -29,6 +31,7 @@ class _InfoviaAppState extends State<InfoviaApp> {
       darkTheme: AppTheme.darkTheme,
       themeMode: _themeMode,
       home: SplashScreen(
+        authService: _authService,
         themeMode: _themeMode,
         onThemeModeChanged: _updateThemeMode,
       ),

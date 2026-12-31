@@ -2,16 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../home/presentation/home_screen.dart';
+import '../../auth/data/auth_service.dart';
+import '../../auth/presentation/login_screen.dart';
 
 /// Animated splash screen displaying the Infovia logo, name, and loading bar.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({
     super.key,
+    required this.authService,
     required this.themeMode,
     required this.onThemeModeChanged,
   });
 
+  final AuthService authService;
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
 
@@ -80,7 +83,8 @@ class _SplashScreenState extends State<SplashScreen>
         Navigator.of(context).pushReplacement(
           PageRouteBuilder<void>(
             transitionDuration: const Duration(milliseconds: 420),
-            pageBuilder: (context, animation, secondaryAnimation) => HomeScreen(
+            pageBuilder: (context, animation, secondaryAnimation) => LoginScreen(
+              authService: widget.authService,
               themeMode: widget.themeMode,
               onThemeModeChanged: widget.onThemeModeChanged,
             ),

@@ -4,15 +4,19 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/infovia_logo.dart';
 import '../../../core/widgets/metric_card.dart';
+import '../../auth/data/auth_service.dart';
+import '../../auth/presentation/login_screen.dart';
 
 /// Responsive main shell for Infovia with adaptive navigation.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
+    required this.authService,
     required this.themeMode,
     required this.onThemeModeChanged,
   });
 
+  final AuthService authService;
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
 
@@ -59,6 +63,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           1 => const _ExploreTab(),
           _ => _SettingsTab(
+              authService: widget.authService,
               themeMode: widget.themeMode,
               onThemeModeChanged: widget.onThemeModeChanged,
             ),
@@ -629,16 +634,19 @@ class _ModuleData {
 
 class _SettingsTab extends StatelessWidget {
   const _SettingsTab({
+    required this.authService,
     required this.themeMode,
     required this.onThemeModeChanged,
   });
 
+  final AuthService authService;
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final user = authService.currentUser;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -698,6 +706,46 @@ class _SettingsTab extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+              ),
+              const SizedBox(height: 22),
+              Text('Account', style: theme.textTheme.titleMedium),
+              const SizedBox(height: 12),
+              Card(
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.person_outline_rounded),
+                      title: Text(user?.name ?? 'Guest User'),
+                      subtitle: Text(user?.email ?? 'Not signed in'),
+                    ),
+                    const Divider(),
+                    ListTile(
+                      leading: const Icon(
+                        Icons.logout_rounded,
+                        color: AppColors.error,
+                      ),
+                      title: Text(
+                        'Sign Out',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: AppColors.error,
+                        ),
+                      ),
+                      onTap: () {
+                        authService.logout();
+                        Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute<void>(
+                            builder: (_) => LoginScreen(
+                              authService: authService,
+                              themeMode: themeMode,
+                              onThemeModeChanged: onThemeModeChanged,
+                            ),
+                          ),
+                          (route) => false,
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 22),
