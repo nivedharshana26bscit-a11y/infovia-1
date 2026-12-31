@@ -1236,6 +1236,7 @@ class _QuizTabState extends State<_QuizTab> {
   int _score = 0;
   int? _selectedOption;
   bool _completed = false;
+  final Map<int, int> _answers = {};
 
   List<_QuizQuestion> get _questions {
     if (_selectedCategory == 'All') return _allQuestions;
@@ -1252,6 +1253,7 @@ class _QuizTabState extends State<_QuizTab> {
       _score = 0;
       _selectedOption = null;
       _completed = false;
+      _answers.clear();
     });
   }
 
@@ -1259,6 +1261,7 @@ class _QuizTabState extends State<_QuizTab> {
     if (_selectedOption != null) return;
     setState(() {
       _selectedOption = index;
+      _answers[_currentIndex] = index;
       if (index == _questions[_currentIndex].correctIndex) {
         _score++;
       }
@@ -1282,7 +1285,14 @@ class _QuizTabState extends State<_QuizTab> {
       _score = 0;
       _selectedOption = null;
       _completed = false;
+      _answers.clear();
     });
+  }
+
+  String _resultLabel(int percentage) {
+    if (percentage >= 80) return 'Excellent!';
+    if (percentage >= 50) return 'Good job!';
+    return 'Keep practicing!';
   }
 
   @override
@@ -1290,6 +1300,7 @@ class _QuizTabState extends State<_QuizTab> {
     final theme = Theme.of(context);
     final questions = _questions;
     final current = questions[_currentIndex];
+    final percentage = ((_score / questions.length) * 100).round();
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -1322,7 +1333,7 @@ class _QuizTabState extends State<_QuizTab> {
                 ),
               ),
               const SizedBox(height: 20),
-              if (_completed)
+              if (_completed) ...[
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(28),
@@ -1331,36 +1342,102 @@ class _QuizTabState extends State<_QuizTab> {
                         Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: AppColors.success.withValues(alpha: 0.12),
+                            color: (percentage >= 50
+                                    ? AppColors.success
+                                    : AppColors.warning)
+                                .withValues(alpha: 0.12),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.emoji_events_outlined,
-                            color: AppColors.success,
+                            color: percentage >= 50
+                                ? AppColors.success
+                                : AppColors.warning,
                             size: 40,
                           ),
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'Quiz Complete!',
+                          _resultLabel(percentage),
                           style: theme.textTheme.headlineSmall,
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'You scored $_score out of ${questions.length} (${((_score / questions.length) * 100).round()}%).',
+                          'You scored $_score out of ${questions.length} ($percentage%).',
                           style: theme.textTheme.bodyLarge,
                         ),
                         const SizedBox(height: 22),
                         FilledButton.icon(
                           onPressed: _restart,
                           icon: const Icon(Icons.replay_rounded),
-                          label: const Text('Restart Quiz'),
+                          label: const Text('Retry Quiz'),
                         ),
                       ],
                     ),
                   ),
-                )
-              else ...[
+                ),
+                const SizedBox(height: 20),
+                Text('Answer Review', style: theme.textTheme.titleMedium),
+                const SizedBox(height: 10),
+                for (var i = 0; i < questions.length; i++) ...[
+                  () {
+                    final q = questions[i];
+                    final chosen = _answers[i];
+                    final isCorrect = chosen == q.correctIndex;
+                    final statusColor =
+                        isCorrect ? AppColors.success : AppColors.error;
+                    return Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(
+                                  isCorrect
+                                      ? Icons.check_circle_outline_rounded
+                                      : Icons.cancel_outlined,
+                                  color: statusColor,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    '${i + 1}. ${q.question}',
+                                    style: theme.textTheme.titleSmall,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            if (!isCorrect && chosen != null)
+                              Text(
+                                'Your answer: ${q.options[chosen]}',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: AppColors.error,
+                                ),
+                              ),
+                            Text(
+                              'Correct answer: ${q.options[q.correctIndex]}',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: AppColors.success,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              q.explanation,
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }(),
+                  const SizedBox(height: 10),
+                ],
+              ] else ...[
                 LinearProgressIndicator(
                   value: (_currentIndex + 1) / questions.length,
                   borderRadius: BorderRadius.circular(999),
@@ -1375,6 +1452,13 @@ class _QuizTabState extends State<_QuizTab> {
                         style: theme.textTheme.labelMedium,
                       ),
                     ),
+                    Text(
+                      'Score: $_score/${questions.length}',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
                     Text(
                       current.category,
                       style: theme.textTheme.labelSmall?.copyWith(
