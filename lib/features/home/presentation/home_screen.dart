@@ -8,6 +8,7 @@ import '../../../core/widgets/metric_card.dart';
 import '../../auth/data/auth_service.dart';
 import '../../auth/presentation/login_screen.dart';
 import '../../checklist/presentation/document_checklist_screen.dart';
+import '../../notifications/presentation/notifications_screen.dart';
 import '../../profile/presentation/profile_screen.dart';
 import '../../reference/data/bookmark_store.dart';
 import '../../reference/presentation/reference_screen.dart';
@@ -64,6 +65,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _onDestinationSelected(int index) {
     setState(() => _selectedIndex = index);
+  }
+
+  void _openNotifications() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const NotificationsScreen(),
+      ),
+    );
   }
 
   void _openSettingsSheet() {
@@ -123,10 +132,20 @@ class _HomeScreenState extends State<HomeScreen> {
                       alignment: Alignment.bottomCenter,
                       child: Padding(
                         padding: const EdgeInsets.only(bottom: 16),
-                        child: IconButton(
-                          tooltip: 'Settings',
-                          onPressed: _openSettingsSheet,
-                          icon: const Icon(Icons.settings_outlined),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: 'Notifications',
+                              onPressed: _openNotifications,
+                              icon: const Icon(Icons.notifications_outlined),
+                            ),
+                            IconButton(
+                              tooltip: 'Settings',
+                              onPressed: _openSettingsSheet,
+                              icon: const Icon(Icons.settings_outlined),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -161,6 +180,11 @@ class _HomeScreenState extends State<HomeScreen> {
           appBar: AppBar(
             title: const InfoviaLogo(),
             actions: [
+              IconButton(
+                tooltip: 'Notifications',
+                onPressed: _openNotifications,
+                icon: const Icon(Icons.notifications_outlined),
+              ),
               IconButton(
                 tooltip: 'Toggle theme',
                 onPressed: _toggleTheme,
