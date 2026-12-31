@@ -89,6 +89,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       showBackButton: true,
       child: Form(
         key: _formKey,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

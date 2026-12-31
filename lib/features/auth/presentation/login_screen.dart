@@ -83,6 +83,7 @@ class _LoginScreenState extends State<LoginScreen> {
       subtitle: 'Sign in with your Infovia account to continue.',
       child: Form(
         key: _formKey,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -179,6 +180,18 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2.2),
                     )
                   : const Text('Sign In'),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: _isLoading
+                  ? null
+                  : () {
+                      _emailController.text = 'demo@infovia.app';
+                      _passwordController.text = 'Infovia@123';
+                      setState(() => _errorMessage = null);
+                    },
+              icon: const Icon(Icons.auto_fix_high_rounded, size: 18),
+              label: const Text('Fill Demo Credentials'),
             ),
             const SizedBox(height: 16),
             Wrap(
