@@ -11,6 +11,7 @@ class ServiceItem {
     required this.color,
     required this.processingTime,
     required this.eligibility,
+    required this.basicQualification,
     required this.requiredDocuments,
     required this.steps,
   });
@@ -23,6 +24,7 @@ class ServiceItem {
   final Color color;
   final String processingTime;
   final String eligibility;
+  final String basicQualification;
   final List<String> requiredDocuments;
   final List<String> steps;
 }

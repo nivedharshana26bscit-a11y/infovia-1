@@ -16,6 +16,7 @@ abstract final class ServiceCatalog {
       color: AppColors.primary,
       processingTime: '5–7 business days',
       eligibility: 'All registered citizens and residents.',
+      basicQualification: 'No minimum education required; valid birth/age proof.',
       requiredDocuments: [
         'Proof of date of birth (birth certificate or school record)',
         'Current address proof (utility bill or rental agreement)',
@@ -39,6 +40,7 @@ abstract final class ServiceCatalog {
       color: AppColors.accent,
       processingTime: '3–5 business days',
       eligibility: 'Individuals residing at the stated address continuously.',
+      basicQualification: 'Continuous local stay with valid address proof.',
       requiredDocuments: [
         'Valid identity proof (ID card or passport)',
         'Address verification (electricity, water, or gas bill)',
@@ -62,6 +64,7 @@ abstract final class ServiceCatalog {
       color: AppColors.violet,
       processingTime: '4–10 business days',
       eligibility: 'Enrolled school, college, and university students.',
+      basicQualification: 'Active enrollment in a recognized institution.',
       requiredDocuments: [
         'Valid student ID card or bonafide enrollment letter',
         'Previous academic marksheet or transcript',
@@ -85,6 +88,7 @@ abstract final class ServiceCatalog {
       color: AppColors.success,
       processingTime: '2–5 business days',
       eligibility: 'Eligible families and individuals under public health norms.',
+      basicQualification: 'Verified household ID meeting income/category norms.',
       requiredDocuments: [
         'Identity proof of the applicant and family members',
         'Residence or ration card for household verification',
