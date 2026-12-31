@@ -10,6 +10,7 @@ import '../../auth/presentation/login_screen.dart';
 import '../../checklist/presentation/document_checklist_screen.dart';
 import '../../notifications/presentation/notifications_screen.dart';
 import '../../profile/presentation/profile_screen.dart';
+import '../../progress/data/progress_store.dart';
 import '../../reference/data/bookmark_store.dart';
 import '../../reference/presentation/reference_screen.dart';
 import '../../services/data/service_catalog.dart';
@@ -462,6 +463,8 @@ class _OverviewTabState extends State<_OverviewTab> {
                   ),
                 ],
               ),
+              const SizedBox(height: 22),
+              const _ProgressTrackerCard(),
               const SizedBox(height: 26),
               Text('Essential Services', style: theme.textTheme.titleMedium),
               const SizedBox(height: 10),
@@ -669,6 +672,93 @@ class _OverviewTabState extends State<_OverviewTab> {
   }
 }
 
+class _ProgressTrackerCard extends StatelessWidget {
+  const _ProgressTrackerCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ListenableBuilder(
+      listenable: ProgressStore.instance,
+      builder: (context, _) {
+        final store = ProgressStore.instance;
+        final total = ServiceCatalog.items.length;
+        final completed = ServiceCatalog.items
+            .where((s) => store.isCompleted(s.id))
+            .length;
+        final viewed = ServiceCatalog.items
+            .where((s) => store.isViewed(s.id))
+            .length;
+        final progress = total == 0 ? 0.0 : completed / total;
+
+        return Card(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.track_changes_rounded,
+                      color: AppColors.primary,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Your Progress',
+                        style: theme.textTheme.titleSmall,
+                      ),
+                    ),
+                    Text(
+                      '$viewed viewed • $completed/$total completed',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 7,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final service in ServiceCatalog.items)
+                      FilterChip(
+                        avatar: Icon(
+                          store.isCompleted(service.id)
+                              ? Icons.check_circle_rounded
+                              : store.isViewed(service.id)
+                                  ? Icons.visibility_outlined
+                                  : service.icon,
+                          size: 16,
+                          color: service.color,
+                        ),
+                        label: Text(service.title),
+                        selected: store.isCompleted(service.id),
+                        onSelected: (_) => store.toggleCompleted(service.id),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _ServiceCard extends StatelessWidget {
   const _ServiceCard({required this.service});
 
@@ -681,6 +771,7 @@ class _ServiceCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () {
+          ProgressStore.instance.markViewed(service.id);
           final Widget destination = switch (service.id) {
             'identity-document' => const IdentityDocumentScreen(),
             'residence-certificate' => const ResidenceCertificateScreen(),

@@ -32,18 +32,19 @@ void main() {
 
     // Arrives at HomeScreen with personalized welcome, services & search
     expect(find.text('Welcome, Infovia Demo'), findsOneWidget);
+    expect(find.text('Your Progress'), findsOneWidget);
     expect(find.text('Essential Services'), findsOneWidget);
-    expect(find.text('Identity Document'), findsOneWidget);
-    expect(find.text('Residence Certificate'), findsOneWidget);
-    expect(find.text('Student Service'), findsOneWidget);
-    expect(find.text('Health Scheme'), findsOneWidget);
+    expect(find.text('Identity Document'), findsWidgets);
+    expect(find.text('Residence Certificate'), findsWidgets);
+    expect(find.text('Student Service'), findsWidgets);
+    expect(find.text('Health Scheme'), findsWidgets);
     expect(find.textContaining('Eligibility:'), findsNWidgets(4));
     expect(find.textContaining('Qualification:'), findsNWidgets(4));
     expect(find.text('APPLICATION STEPS'), findsNWidgets(4));
 
     // Navigate to Identity Document detailed page and verify sections
-    await tester.ensureVisible(find.text('Identity Document'));
-    await tester.tap(find.text('Identity Document'));
+    await tester.ensureVisible(find.text('Identity Document').last);
+    await tester.tap(find.text('Identity Document').last);
     await tester.pumpAndSettle();
     expect(find.text('Purpose'), findsOneWidget);
     expect(find.text('Eligibility'), findsOneWidget);
@@ -65,8 +66,8 @@ void main() {
       'birth certificate',
     );
     await tester.pump();
-    expect(find.text('Identity Document'), findsOneWidget);
-    expect(find.text('Health Scheme'), findsNothing);
+    expect(find.text('Identity Document'), findsWidgets);
+    expect(find.textContaining('Eligibility:'), findsOneWidget);
 
     await tester.enterText(
       find.widgetWithText(TextField, 'Search featured information...'),
