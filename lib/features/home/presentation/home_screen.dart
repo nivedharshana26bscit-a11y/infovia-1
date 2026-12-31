@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/responsive.dart';
 import '../../../core/widgets/infovia_logo.dart';
 import '../../../core/widgets/metric_card.dart';
 import '../../auth/data/auth_service.dart';
@@ -87,8 +88,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isWide = constraints.maxWidth >= 800;
-        final isExtended = constraints.maxWidth >= 1100;
+        final isWide = Responsive.isWide(constraints.maxWidth);
+        final isExtended = Responsive.isExtended(constraints.maxWidth);
 
         final page = switch (_selectedIndex) {
           0 => _OverviewTab(
