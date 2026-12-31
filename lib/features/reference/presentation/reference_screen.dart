@@ -8,9 +8,10 @@ import '../../services/presentation/identity_document_screen.dart';
 import '../../services/presentation/residence_certificate_screen.dart';
 import '../../services/presentation/service_detail_screen.dart';
 import '../../services/presentation/student_service_screen.dart';
+import '../data/bookmark_store.dart';
 
 /// Dedicated Reference page with important info, document summaries,
-/// application procedures, and interactive saved cards.
+/// application procedures, and persistently bookmarked saved cards.
 class ReferenceScreen extends StatefulWidget {
   const ReferenceScreen({super.key});
 
@@ -19,7 +20,13 @@ class ReferenceScreen extends StatefulWidget {
 }
 
 class _ReferenceScreenState extends State<ReferenceScreen> {
-  final Set<String> _savedIds = {'identity-document', 'health-scheme'};
+  final BookmarkStore _bookmarks = BookmarkStore.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    _bookmarks.load();
+  }
 
   static const _importantInfo = [
     _InfoEntry(
@@ -55,13 +62,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
   ];
 
   void _toggleSaved(String id) {
-    setState(() {
-      if (_savedIds.contains(id)) {
-        _savedIds.remove(id);
-      } else {
-        _savedIds.add(id);
-      }
-    });
+    _bookmarks.toggle(id);
   }
 
   void _openService(BuildContext context, ServiceItem service) {
@@ -80,11 +81,14 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final savedServices = ServiceCatalog.items
-        .where((s) => _savedIds.contains(s.id))
-        .toList();
+    return ListenableBuilder(
+      listenable: _bookmarks,
+      builder: (context, _) {
+        final savedServices = ServiceCatalog.items
+            .where((s) => _bookmarks.isSaved(s.id))
+            .toList();
 
-    return SingleChildScrollView(
+        return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Center(
         child: ConstrainedBox(
@@ -136,7 +140,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
                   runSpacing: 10,
                   children: [
                     for (final service in savedServices)
-                      ActionChip(
+                      InputChip(
                         avatar: Icon(
                           service.icon,
                           size: 18,
@@ -144,6 +148,8 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
                         ),
                         label: Text(service.title),
                         onPressed: () => _openService(context, service),
+                        onDeleted: () => _bookmarks.remove(service.id),
+                        deleteButtonTooltipMessage: 'Remove bookmark',
                       ),
                   ],
                 ),
@@ -218,7 +224,7 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
               const SizedBox(height: 12),
               for (final service in ServiceCatalog.items) ...[
                 () {
-                  final isSaved = _savedIds.contains(service.id);
+                  final isSaved = _bookmarks.isSaved(service.id);
                   return Card(
                     child: Padding(
                       padding: const EdgeInsets.all(16),
@@ -397,6 +403,8 @@ class _ReferenceScreenState extends State<ReferenceScreen> {
           ),
         ),
       ),
+    );
+      },
     );
   }
 }
