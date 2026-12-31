@@ -7,7 +7,7 @@ import '../../../core/widgets/metric_card.dart';
 import '../../auth/data/auth_service.dart';
 import '../../auth/presentation/login_screen.dart';
 
-/// Responsive main shell for Infovia with adaptive navigation.
+/// Responsive main shell for Infovia with Home, Topics, Quiz, and Reference.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -29,24 +29,49 @@ class _HomeScreenState extends State<HomeScreen> {
 
   static const _destinations = [
     _NavDestination(
-      label: 'Overview',
-      icon: Icons.dashboard_outlined,
-      selectedIcon: Icons.dashboard_rounded,
+      label: 'Home',
+      icon: Icons.home_outlined,
+      selectedIcon: Icons.home_rounded,
     ),
     _NavDestination(
-      label: 'Explore',
-      icon: Icons.explore_outlined,
-      selectedIcon: Icons.explore_rounded,
+      label: 'Topics',
+      icon: Icons.menu_book_outlined,
+      selectedIcon: Icons.menu_book_rounded,
     ),
     _NavDestination(
-      label: 'Settings',
-      icon: Icons.tune_outlined,
-      selectedIcon: Icons.tune_rounded,
+      label: 'Quiz',
+      icon: Icons.quiz_outlined,
+      selectedIcon: Icons.quiz_rounded,
+    ),
+    _NavDestination(
+      label: 'Reference',
+      icon: Icons.library_books_outlined,
+      selectedIcon: Icons.library_books_rounded,
     ),
   ];
 
   void _onDestinationSelected(int index) {
     setState(() => _selectedIndex = index);
+  }
+
+  void _openSettingsSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (_) => _SettingsSheet(
+        authService: widget.authService,
+        themeMode: widget.themeMode,
+        onThemeModeChanged: widget.onThemeModeChanged,
+      ),
+    );
+  }
+
+  void _toggleTheme() {
+    final next = Theme.of(context).brightness == Brightness.dark
+        ? ThemeMode.light
+        : ThemeMode.dark;
+    widget.onThemeModeChanged(next);
   }
 
   @override
@@ -59,21 +84,14 @@ class _HomeScreenState extends State<HomeScreen> {
         final page = switch (_selectedIndex) {
           0 => _OverviewTab(
               userName: widget.authService.currentUser?.name ?? 'User',
-              onExploreTap: () => _onDestinationSelected(1),
-              onSettingsTap: () => _onDestinationSelected(2),
-              onToggleTheme: () {
-                final next = Theme.of(context).brightness == Brightness.dark
-                    ? ThemeMode.light
-                    : ThemeMode.dark;
-                widget.onThemeModeChanged(next);
-              },
+              onTopicsTap: () => _onDestinationSelected(1),
+              onQuizTap: () => _onDestinationSelected(2),
+              onReferenceTap: () => _onDestinationSelected(3),
+              onToggleTheme: _toggleTheme,
             ),
-          1 => const _ExploreTab(),
-          _ => _SettingsTab(
-              authService: widget.authService,
-              themeMode: widget.themeMode,
-              onThemeModeChanged: widget.onThemeModeChanged,
-            ),
+          1 => const _TopicsTab(),
+          2 => const _QuizTab(),
+          _ => const _ReferenceTab(),
         };
 
         if (isWide) {
@@ -87,6 +105,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   leading: Padding(
                     padding: const EdgeInsets.fromLTRB(12, 16, 12, 24),
                     child: InfoviaLogo(showWordmark: isExtended),
+                  ),
+                  trailing: Expanded(
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: IconButton(
+                          tooltip: 'Settings',
+                          onPressed: _openSettingsSheet,
+                          icon: const Icon(Icons.settings_outlined),
+                        ),
+                      ),
+                    ),
                   ),
                   destinations: [
                     for (final item in _destinations)
@@ -118,21 +149,21 @@ class _HomeScreenState extends State<HomeScreen> {
           appBar: AppBar(
             title: const InfoviaLogo(),
             actions: [
+              IconButton(
+                tooltip: 'Toggle theme',
+                onPressed: _toggleTheme,
+                icon: Icon(
+                  Theme.of(context).brightness == Brightness.dark
+                      ? Icons.light_mode_outlined
+                      : Icons.dark_mode_outlined,
+                ),
+              ),
               Padding(
-                padding: const EdgeInsets.only(right: 16),
+                padding: const EdgeInsets.only(right: 8),
                 child: IconButton(
-                  tooltip: 'Toggle theme',
-                  onPressed: () {
-                    final next = Theme.of(context).brightness == Brightness.dark
-                        ? ThemeMode.light
-                        : ThemeMode.dark;
-                    widget.onThemeModeChanged(next);
-                  },
-                  icon: Icon(
-                    Theme.of(context).brightness == Brightness.dark
-                        ? Icons.light_mode_outlined
-                        : Icons.dark_mode_outlined,
-                  ),
+                  tooltip: 'Settings',
+                  onPressed: _openSettingsSheet,
+                  icon: const Icon(Icons.settings_outlined),
                 ),
               ),
             ],
@@ -179,14 +210,16 @@ class _NavDestination {
 class _OverviewTab extends StatefulWidget {
   const _OverviewTab({
     required this.userName,
-    required this.onExploreTap,
-    required this.onSettingsTap,
+    required this.onTopicsTap,
+    required this.onQuizTap,
+    required this.onReferenceTap,
     required this.onToggleTheme,
   });
 
   final String userName;
-  final VoidCallback onExploreTap;
-  final VoidCallback onSettingsTap;
+  final VoidCallback onTopicsTap;
+  final VoidCallback onQuizTap;
+  final VoidCallback onReferenceTap;
   final VoidCallback onToggleTheme;
 
   @override
@@ -310,8 +343,8 @@ class _OverviewTabState extends State<_OverviewTab> {
             children: [
               _HeroBanner(
                 userName: widget.userName,
-                onExploreTap: widget.onExploreTap,
-                onSettingsTap: widget.onSettingsTap,
+                onTopicsTap: widget.onTopicsTap,
+                onQuizTap: widget.onQuizTap,
               ),
               const SizedBox(height: 20),
               TextField(
@@ -340,14 +373,19 @@ class _OverviewTabState extends State<_OverviewTab> {
                 runSpacing: 10,
                 children: [
                   ActionChip(
-                    avatar: const Icon(Icons.explore_outlined, size: 18),
-                    label: const Text('Explore'),
-                    onPressed: widget.onExploreTap,
+                    avatar: const Icon(Icons.menu_book_outlined, size: 18),
+                    label: const Text('Topics'),
+                    onPressed: widget.onTopicsTap,
                   ),
                   ActionChip(
-                    avatar: const Icon(Icons.tune_outlined, size: 18),
-                    label: const Text('Settings'),
-                    onPressed: widget.onSettingsTap,
+                    avatar: const Icon(Icons.quiz_outlined, size: 18),
+                    label: const Text('Quiz'),
+                    onPressed: widget.onQuizTap,
+                  ),
+                  ActionChip(
+                    avatar: const Icon(Icons.library_books_outlined, size: 18),
+                    label: const Text('Reference'),
+                    onPressed: widget.onReferenceTap,
                   ),
                   ActionChip(
                     avatar: Icon(
@@ -375,7 +413,7 @@ class _OverviewTabState extends State<_OverviewTab> {
                     ),
                   ),
                   TextButton(
-                    onPressed: widget.onExploreTap,
+                    onPressed: widget.onTopicsTap,
                     child: const Text('See all'),
                   ),
                 ],
@@ -396,9 +434,7 @@ class _OverviewTabState extends State<_OverviewTab> {
               else
                 LayoutBuilder(
                   builder: (context, constraints) {
-                    final columns = constraints.maxWidth >= 820
-                        ? 2
-                        : 1;
+                    final columns = constraints.maxWidth >= 820 ? 2 : 1;
                     const spacing = 12.0;
                     final width =
                         (constraints.maxWidth - spacing * (columns - 1)) /
@@ -486,25 +522,25 @@ class _OverviewTabState extends State<_OverviewTab> {
 
                   final cards = const [
                     MetricCard(
-                      icon: Icons.layers_outlined,
-                      label: 'Active Modules',
+                      icon: Icons.menu_book_outlined,
+                      label: 'Topics Available',
                       value: '06',
                       accentColor: AppColors.primary,
                       trendLabel: 'Ready',
                     ),
                     MetricCard(
-                      icon: Icons.insights_rounded,
-                      label: 'Insights Tracked',
-                      value: '124',
+                      icon: Icons.quiz_outlined,
+                      label: 'Quiz Questions',
+                      value: '04',
                       accentColor: AppColors.secondary,
-                      trendLabel: '+12%',
+                      trendLabel: 'Interactive',
                     ),
                     MetricCard(
-                      icon: Icons.verified_outlined,
-                      label: 'Quality Score',
-                      value: '99%',
+                      icon: Icons.library_books_outlined,
+                      label: 'Reference Guides',
+                      value: '04',
                       accentColor: AppColors.success,
-                      trendLabel: 'Stable',
+                      trendLabel: 'Updated',
                     ),
                     MetricCard(
                       icon: Icons.devices_rounded,
@@ -552,13 +588,13 @@ class _FeaturedInfo {
 class _HeroBanner extends StatelessWidget {
   const _HeroBanner({
     required this.userName,
-    required this.onExploreTap,
-    required this.onSettingsTap,
+    required this.onTopicsTap,
+    required this.onQuizTap,
   });
 
   final String userName;
-  final VoidCallback onExploreTap;
-  final VoidCallback onSettingsTap;
+  final VoidCallback onTopicsTap;
+  final VoidCallback onQuizTap;
 
   @override
   Widget build(BuildContext context) {
@@ -610,18 +646,18 @@ class _HeroBanner extends StatelessWidget {
                   backgroundColor: Colors.white,
                   foregroundColor: AppColors.primaryDark,
                 ),
-                onPressed: onExploreTap,
-                icon: const Icon(Icons.explore_rounded, size: 18),
-                label: const Text('Explore Modules'),
+                onPressed: onTopicsTap,
+                icon: const Icon(Icons.menu_book_rounded, size: 18),
+                label: const Text('Browse Topics'),
               ),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.white,
                   side: BorderSide(color: Colors.white.withValues(alpha: 0.45)),
                 ),
-                onPressed: onSettingsTap,
-                icon: const Icon(Icons.tune_rounded, size: 18),
-                label: const Text('Appearance'),
+                onPressed: onQuizTap,
+                icon: const Icon(Icons.quiz_rounded, size: 18),
+                label: const Text('Take a Quiz'),
               ),
             ],
           ),
@@ -631,60 +667,66 @@ class _HeroBanner extends StatelessWidget {
   }
 }
 
-class _ExploreTab extends StatefulWidget {
-  const _ExploreTab();
+class _TopicsTab extends StatefulWidget {
+  const _TopicsTab();
 
   @override
-  State<_ExploreTab> createState() => _ExploreTabState();
+  State<_TopicsTab> createState() => _TopicsTabState();
 }
 
-class _ExploreTabState extends State<_ExploreTab> {
+class _TopicsTabState extends State<_TopicsTab> {
   String _query = '';
   String _category = 'All';
 
-  static const _categories = ['All', 'Design', 'Core', 'Tools'];
+  static const _categories = ['All', 'Design', 'Core', 'Security'];
 
-  static const _modules = [
-    _ModuleData(
-      title: 'Color Palette',
+  static const _topics = [
+    _TopicData(
+      title: 'Color Palette & Contrast',
       category: 'Design',
       description: 'Consistent primary, secondary, and semantic tokens.',
+      lessons: 4,
       icon: Icons.color_lens_outlined,
       color: AppColors.primary,
     ),
-    _ModuleData(
+    _TopicData(
       title: 'Typography Scale',
       category: 'Design',
       description: 'Clear visual hierarchy from display headings to labels.',
+      lessons: 3,
       icon: Icons.text_format_rounded,
       color: AppColors.secondary,
     ),
-    _ModuleData(
-      title: 'Adaptive Shell',
+    _TopicData(
+      title: 'Adaptive Navigation',
       category: 'Core',
-      description: 'Navigation bar on mobile and navigation rail on desktop.',
+      description: 'Bottom bar on mobile and navigation rail on desktop.',
+      lessons: 5,
       icon: Icons.view_quilt_outlined,
       color: AppColors.accent,
     ),
-    _ModuleData(
+    _TopicData(
       title: 'Theme Controller',
       category: 'Core',
       description: 'Instant switching between light, dark, and system themes.',
+      lessons: 2,
       icon: Icons.brightness_6_outlined,
       color: AppColors.violet,
     ),
-    _ModuleData(
-      title: 'Metric Cards',
-      category: 'Tools',
-      description: 'Reusable KPI widgets with icon badges and trend pills.',
-      icon: Icons.analytics_outlined,
+    _TopicData(
+      title: 'Form Validation',
+      category: 'Security',
+      description: 'Email, password strength, and confirmation checks.',
+      lessons: 4,
+      icon: Icons.verified_user_outlined,
       color: AppColors.success,
     ),
-    _ModuleData(
-      title: 'Quality Checks',
-      category: 'Tools',
-      description: 'Widget tests and static analysis keeping code reliable.',
-      icon: Icons.verified_user_outlined,
+    _TopicData(
+      title: 'Salted Password Hashing',
+      category: 'Security',
+      description: 'Never store plaintext passwords inside local services.',
+      lessons: 3,
+      icon: Icons.lock_outline_rounded,
       color: AppColors.warning,
     ),
   ];
@@ -692,12 +734,12 @@ class _ExploreTabState extends State<_ExploreTab> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final filtered = _modules.where((m) {
-      final matchesCategory = _category == 'All' || m.category == _category;
+    final filtered = _topics.where((t) {
+      final matchesCategory = _category == 'All' || t.category == _category;
       final q = _query.trim().toLowerCase();
       final matchesQuery = q.isEmpty ||
-          m.title.toLowerCase().contains(q) ||
-          m.description.toLowerCase().contains(q);
+          t.title.toLowerCase().contains(q) ||
+          t.description.toLowerCase().contains(q);
       return matchesCategory && matchesQuery;
     }).toList();
 
@@ -709,17 +751,17 @@ class _ExploreTabState extends State<_ExploreTab> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Explore Infovia', style: theme.textTheme.headlineMedium),
+              Text('Topics', style: theme.textTheme.headlineMedium),
               const SizedBox(height: 6),
               Text(
-                'Browse the building blocks powering the interface.',
+                'Structured learning modules built for Infovia.',
                 style: theme.textTheme.bodyMedium,
               ),
               const SizedBox(height: 18),
               TextField(
                 onChanged: (value) => setState(() => _query = value),
                 decoration: const InputDecoration(
-                  hintText: 'Search modules...',
+                  hintText: 'Search topics...',
                   prefixIcon: Icon(Icons.search_rounded),
                 ),
               ),
@@ -743,7 +785,7 @@ class _ExploreTabState extends State<_ExploreTab> {
                     padding: const EdgeInsets.all(32),
                     child: Center(
                       child: Text(
-                        'No modules match your search.',
+                        'No topics match your search.',
                         style: theme.textTheme.bodyMedium,
                       ),
                     ),
@@ -766,7 +808,7 @@ class _ExploreTabState extends State<_ExploreTab> {
                       spacing: spacing,
                       runSpacing: spacing,
                       children: [
-                        for (final mod in filtered)
+                        for (final topic in filtered)
                           SizedBox(
                             width: width,
                             child: Card(
@@ -780,32 +822,32 @@ class _ExploreTabState extends State<_ExploreTab> {
                                         Container(
                                           padding: const EdgeInsets.all(9),
                                           decoration: BoxDecoration(
-                                            color: mod.color
+                                            color: topic.color
                                                 .withValues(alpha: 0.12),
                                             borderRadius:
                                                 BorderRadius.circular(11),
                                           ),
                                           child: Icon(
-                                            mod.icon,
-                                            color: mod.color,
+                                            topic.icon,
+                                            color: topic.color,
                                             size: 20,
                                           ),
                                         ),
                                         const Spacer(),
                                         Text(
-                                          mod.category,
+                                          '${topic.lessons} lessons',
                                           style: theme.textTheme.labelSmall,
                                         ),
                                       ],
                                     ),
                                     const SizedBox(height: 14),
                                     Text(
-                                      mod.title,
+                                      topic.title,
                                       style: theme.textTheme.titleSmall,
                                     ),
                                     const SizedBox(height: 6),
                                     Text(
-                                      mod.description,
+                                      topic.description,
                                       style: theme.textTheme.bodyMedium,
                                     ),
                                   ],
@@ -825,11 +867,12 @@ class _ExploreTabState extends State<_ExploreTab> {
   }
 }
 
-class _ModuleData {
-  const _ModuleData({
+class _TopicData {
+  const _TopicData({
     required this.title,
     required this.category,
     required this.description,
+    required this.lessons,
     required this.icon,
     required this.color,
   });
@@ -837,12 +880,397 @@ class _ModuleData {
   final String title;
   final String category;
   final String description;
+  final int lessons;
   final IconData icon;
   final Color color;
 }
 
-class _SettingsTab extends StatelessWidget {
-  const _SettingsTab({
+class _QuizTab extends StatefulWidget {
+  const _QuizTab();
+
+  @override
+  State<_QuizTab> createState() => _QuizTabState();
+}
+
+class _QuizTabState extends State<_QuizTab> {
+  static const _questions = [
+    _QuizQuestion(
+      question: 'Which widget adapts Infovia navigation on wide screens?',
+      options: ['NavigationRail', 'BottomSheet', 'TabBar', 'DrawerHeader'],
+      correctIndex: 0,
+    ),
+    _QuizQuestion(
+      question: 'What practice protects stored user passwords?',
+      options: [
+        'Plaintext storage',
+        'Salted hashing',
+        'Shortening passwords',
+        'Skipping validation',
+      ],
+      correctIndex: 1,
+    ),
+    _QuizQuestion(
+      question: 'Which theme mode follows the device appearance setting?',
+      options: ['ThemeMode.light', 'ThemeMode.dark', 'ThemeMode.system', 'Auto'],
+      correctIndex: 2,
+    ),
+    _QuizQuestion(
+      question: 'Which builder helps create responsive column counts?',
+      options: ['LayoutBuilder', 'Opacity', 'ClipOval', 'Spacer'],
+      correctIndex: 0,
+    ),
+  ];
+
+  int _currentIndex = 0;
+  int _score = 0;
+  int? _selectedOption;
+  bool _completed = false;
+
+  void _selectOption(int index) {
+    if (_selectedOption != null) return;
+    setState(() {
+      _selectedOption = index;
+      if (index == _questions[_currentIndex].correctIndex) {
+        _score++;
+      }
+    });
+  }
+
+  void _nextQuestion() {
+    if (_currentIndex + 1 >= _questions.length) {
+      setState(() => _completed = true);
+    } else {
+      setState(() {
+        _currentIndex++;
+        _selectedOption = null;
+      });
+    }
+  }
+
+  void _restart() {
+    setState(() {
+      _currentIndex = 0;
+      _score = 0;
+      _selectedOption = null;
+      _completed = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Quick Quiz', style: theme.textTheme.headlineMedium),
+              const SizedBox(height: 6),
+              Text(
+                'Test your knowledge of Infovia concepts.',
+                style: theme.textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 22),
+              if (_completed)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(28),
+                    child: Column(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: AppColors.success.withValues(alpha: 0.12),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.emoji_events_outlined,
+                            color: AppColors.success,
+                            size: 40,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Quiz Complete!',
+                          style: theme.textTheme.headlineSmall,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'You scored $_score out of ${_questions.length}.',
+                          style: theme.textTheme.bodyLarge,
+                        ),
+                        const SizedBox(height: 22),
+                        FilledButton.icon(
+                          onPressed: _restart,
+                          icon: const Icon(Icons.replay_rounded),
+                          label: const Text('Restart Quiz'),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else ...[
+                LinearProgressIndicator(
+                  value: (_currentIndex + 1) / _questions.length,
+                  borderRadius: BorderRadius.circular(999),
+                  minHeight: 6,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Question ${_currentIndex + 1} of ${_questions.length}',
+                  style: theme.textTheme.labelMedium,
+                ),
+                const SizedBox(height: 14),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(22),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          _questions[_currentIndex].question,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 18),
+                        for (var i = 0;
+                            i < _questions[_currentIndex].options.length;
+                            i++) ...[
+                          if (i > 0) const SizedBox(height: 10),
+                          _OptionTile(
+                            label: _questions[_currentIndex].options[i],
+                            isSelected: _selectedOption == i,
+                            isCorrect:
+                                i == _questions[_currentIndex].correctIndex,
+                            showResult: _selectedOption != null,
+                            onTap: () => _selectOption(i),
+                          ),
+                        ],
+                        if (_selectedOption != null) ...[
+                          const SizedBox(height: 20),
+                          FilledButton(
+                            onPressed: _nextQuestion,
+                            child: Text(
+                              _currentIndex + 1 >= _questions.length
+                                  ? 'View Score'
+                                  : 'Next Question',
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuizQuestion {
+  const _QuizQuestion({
+    required this.question,
+    required this.options,
+    required this.correctIndex,
+  });
+
+  final String question;
+  final List<String> options;
+  final int correctIndex;
+}
+
+class _OptionTile extends StatelessWidget {
+  const _OptionTile({
+    required this.label,
+    required this.isSelected,
+    required this.isCorrect,
+    required this.showResult,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool isSelected;
+  final bool isCorrect;
+  final bool showResult;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    Color? borderColor;
+    Color? bgColor;
+    IconData? icon;
+
+    if (showResult && isCorrect) {
+      borderColor = AppColors.success;
+      bgColor = AppColors.success.withValues(alpha: 0.1);
+      icon = Icons.check_circle_outline_rounded;
+    } else if (showResult && isSelected && !isCorrect) {
+      borderColor = AppColors.error;
+      bgColor = AppColors.error.withValues(alpha: 0.1);
+      icon = Icons.cancel_outlined;
+    }
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: borderColor ?? theme.dividerTheme.color ?? Colors.grey,
+            width: borderColor != null ? 1.5 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(child: Text(label, style: theme.textTheme.bodyLarge)),
+            if (icon != null)
+              Icon(icon, color: borderColor, size: 20),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ReferenceTab extends StatelessWidget {
+  const _ReferenceTab();
+
+  static const _items = [
+    _ReferenceItem(
+      title: 'Layout Breakpoints',
+      tag: 'UI Guide',
+      content: 'Mobile < 800px (Bottom Bar) • Tablet 800–1099px (Rail) • Desktop ≥ 1100px (Extended Rail)',
+      icon: Icons.devices_outlined,
+      color: AppColors.primary,
+    ),
+    _ReferenceItem(
+      title: 'Brand Color Tokens',
+      tag: 'Design',
+      content: 'Primary #2563EB • Secondary #0EA5E9 • Accent #14B8A6 • Success #10B981',
+      icon: Icons.palette_outlined,
+      color: AppColors.secondary,
+    ),
+    _ReferenceItem(
+      title: 'Demo Credentials',
+      tag: 'Auth',
+      content: 'Email: demo@infovia.app • Password: Infovia@123',
+      icon: Icons.key_outlined,
+      color: AppColors.accent,
+    ),
+    _ReferenceItem(
+      title: 'Verification Commands',
+      tag: 'CLI',
+      content: 'flutter analyze lib test • flutter test',
+      icon: Icons.terminal_rounded,
+      color: AppColors.violet,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1080),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Reference', style: theme.textTheme.headlineMedium),
+              const SizedBox(height: 6),
+              Text(
+                'Quick-access documentation and handy Infovia snippets.',
+                style: theme.textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 20),
+              Card(
+                child: Column(
+                  children: [
+                    for (var i = 0; i < _items.length; i++) ...[
+                      if (i > 0) const Divider(indent: 68),
+                      ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 12,
+                        ),
+                        leading: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: _items[i].color.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            _items[i].icon,
+                            color: _items[i].color,
+                            size: 22,
+                          ),
+                        ),
+                        title: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                _items[i].title,
+                                style: theme.textTheme.titleSmall,
+                              ),
+                            ),
+                            Text(
+                              _items[i].tag,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: _items[i].color,
+                              ),
+                            ),
+                          ],
+                        ),
+                        subtitle: Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(
+                            _items[i].content,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ReferenceItem {
+  const _ReferenceItem({
+    required this.title,
+    required this.tag,
+    required this.content,
+    required this.icon,
+    required this.color,
+  });
+
+  final String title;
+  final String tag;
+  final String content;
+  final IconData icon;
+  final Color color;
+}
+
+class _SettingsSheet extends StatelessWidget {
+  const _SettingsSheet({
     required this.authService,
     required this.themeMode,
     required this.onThemeModeChanged,
@@ -857,135 +1285,75 @@ class _SettingsTab extends StatelessWidget {
     final theme = Theme.of(context);
     final user = authService.currentUser;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Settings', style: theme.textTheme.headlineMedium),
-              const SizedBox(height: 6),
-              Text(
-                'Customize appearance and view application details.',
-                style: theme.textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 22),
-              Text('Appearance', style: theme.textTheme.titleMedium),
-              const SizedBox(height: 12),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Theme Mode', style: theme.textTheme.titleSmall),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Choose how Infovia looks across your device.',
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        width: double.infinity,
-                        child: SegmentedButton<ThemeMode>(
-                          segments: const [
-                            ButtonSegment(
-                              value: ThemeMode.system,
-                              label: Text('System'),
-                              icon: Icon(Icons.brightness_auto_outlined),
-                            ),
-                            ButtonSegment(
-                              value: ThemeMode.light,
-                              label: Text('Light'),
-                              icon: Icon(Icons.light_mode_outlined),
-                            ),
-                            ButtonSegment(
-                              value: ThemeMode.dark,
-                              label: Text('Dark'),
-                              icon: Icon(Icons.dark_mode_outlined),
-                            ),
-                          ],
-                          selected: {themeMode},
-                          onSelectionChanged: (selection) {
-                            onThemeModeChanged(selection.first);
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Settings', style: theme.textTheme.titleLarge),
+          const SizedBox(height: 16),
+          Text('Theme Mode', style: theme.textTheme.titleSmall),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<ThemeMode>(
+              segments: const [
+                ButtonSegment(
+                  value: ThemeMode.system,
+                  label: Text('System'),
+                  icon: Icon(Icons.brightness_auto_outlined),
                 ),
-              ),
-              const SizedBox(height: 22),
-              Text('Account', style: theme.textTheme.titleMedium),
-              const SizedBox(height: 12),
-              Card(
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: const Icon(Icons.person_outline_rounded),
-                      title: Text(user?.name ?? 'Guest User'),
-                      subtitle: Text(user?.email ?? 'Not signed in'),
-                    ),
-                    const Divider(),
-                    ListTile(
-                      leading: const Icon(
-                        Icons.logout_rounded,
-                        color: AppColors.error,
-                      ),
-                      title: Text(
-                        'Sign Out',
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          color: AppColors.error,
-                        ),
-                      ),
-                      onTap: () {
-                        authService.logout();
-                        Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute<void>(
-                            builder: (_) => LoginScreen(
-                              authService: authService,
-                              themeMode: themeMode,
-                              onThemeModeChanged: onThemeModeChanged,
-                            ),
-                          ),
-                          (route) => false,
-                        );
-                      },
-                    ),
-                  ],
+                ButtonSegment(
+                  value: ThemeMode.light,
+                  label: Text('Light'),
+                  icon: Icon(Icons.light_mode_outlined),
                 ),
-              ),
-              const SizedBox(height: 22),
-              Text('About', style: theme.textTheme.titleMedium),
-              const SizedBox(height: 12),
-              Card(
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: const Icon(Icons.auto_awesome_rounded),
-                      title: const Text('Application'),
-                      trailing: Text(
-                        AppConstants.appName,
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                    ),
-                    const Divider(),
-                    ListTile(
-                      leading: const Icon(Icons.tag_rounded),
-                      title: const Text('Version'),
-                      trailing: Text(
-                        AppConstants.appVersion,
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                    ),
-                  ],
+                ButtonSegment(
+                  value: ThemeMode.dark,
+                  label: Text('Dark'),
+                  icon: Icon(Icons.dark_mode_outlined),
                 ),
-              ),
-            ],
+              ],
+              selected: {themeMode},
+              onSelectionChanged: (selection) {
+                onThemeModeChanged(selection.first);
+                Navigator.of(context).pop();
+              },
+            ),
           ),
-        ),
+          const SizedBox(height: 20),
+          const Divider(),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.person_outline_rounded),
+            title: Text(user?.name ?? 'Guest User'),
+            subtitle: Text(user?.email ?? 'Not signed in'),
+          ),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.error,
+              ),
+              onPressed: () {
+                authService.logout();
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute<void>(
+                    builder: (_) => LoginScreen(
+                      authService: authService,
+                      themeMode: themeMode,
+                      onThemeModeChanged: onThemeModeChanged,
+                    ),
+                  ),
+                  (route) => false,
+                );
+              },
+              icon: const Icon(Icons.logout_rounded),
+              label: const Text('Sign Out'),
+            ),
+          ),
+        ],
       ),
     );
   }

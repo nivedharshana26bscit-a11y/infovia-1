@@ -44,6 +44,20 @@ void main() {
     await tester.pump();
     expect(find.text('Secure Access'), findsOneWidget);
     expect(find.text('Smart Workspace'), findsNothing);
+
+    // Navigate to Topics, Quiz, and Reference sections
+    await tester.tap(find.text('Topics').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Structured learning modules built for Infovia.'),
+        findsOneWidget);
+
+    await tester.tap(find.text('Quiz').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Quick Quiz'), findsOneWidget);
+
+    await tester.tap(find.text('Reference').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Layout Breakpoints'), findsOneWidget);
   });
 
   testWidgets('Forgot password and registration navigation work',
