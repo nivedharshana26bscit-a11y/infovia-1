@@ -7,6 +7,7 @@ import '../../../core/widgets/metric_card.dart';
 import '../../auth/data/auth_service.dart';
 import '../../auth/presentation/login_screen.dart';
 import '../../checklist/presentation/document_checklist_screen.dart';
+import '../../reference/presentation/reference_screen.dart';
 import '../../services/data/service_catalog.dart';
 import '../../services/domain/service_item.dart';
 import '../../services/presentation/health_scheme_screen.dart';
@@ -99,7 +100,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           1 => const _TopicsTab(),
           2 => const _QuizTab(),
-          _ => const _ReferenceTab(),
+          _ => const ReferenceScreen(),
         };
 
         if (isWide) {
