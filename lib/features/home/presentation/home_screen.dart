@@ -8,6 +8,7 @@ import '../../../core/widgets/metric_card.dart';
 import '../../auth/data/auth_service.dart';
 import '../../auth/presentation/login_screen.dart';
 import '../../checklist/presentation/document_checklist_screen.dart';
+import '../../profile/presentation/profile_screen.dart';
 import '../../reference/presentation/reference_screen.dart';
 import '../../services/data/service_catalog.dart';
 import '../../services/domain/service_item.dart';
@@ -1839,6 +1840,15 @@ class _SettingsSheet extends StatelessWidget {
             leading: const Icon(Icons.person_outline_rounded),
             title: Text(user?.name ?? 'Guest User'),
             subtitle: Text(user?.email ?? 'Not signed in'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () {
+              Navigator.of(context).pop();
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ProfileScreen(authService: authService),
+                ),
+              );
+            },
           ),
           SizedBox(
             width: double.infinity,

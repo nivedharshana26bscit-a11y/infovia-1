@@ -99,6 +99,45 @@ class AuthService {
     }
   }
 
+  /// Updates the signed-in user's profile information.
+  Future<AuthUser> updateProfile({
+    required String name,
+    required String email,
+    String phone = '',
+    String bio = '',
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    final current = _currentUser;
+    if (current == null) {
+      throw const AuthException('No user is currently signed in.');
+    }
+
+    final oldEmail = current.email.trim().toLowerCase();
+    final newEmail = email.trim().toLowerCase();
+    if (newEmail != oldEmail && _users.containsKey(newEmail)) {
+      throw const AuthException('An account with this email already exists.');
+    }
+
+    final record = _users.remove(oldEmail);
+    final updated = current.copyWith(
+      name: name.trim(),
+      email: newEmail,
+      phone: phone.trim(),
+      bio: bio.trim(),
+    );
+
+    if (record != null) {
+      _users[newEmail] = _StoredCredential(
+        user: updated,
+        salt: record.salt,
+        passwordHash: record.passwordHash,
+      );
+    }
+
+    _currentUser = updated;
+    return updated;
+  }
+
   /// Signs out the current user.
   void logout() {
     _currentUser = null;
