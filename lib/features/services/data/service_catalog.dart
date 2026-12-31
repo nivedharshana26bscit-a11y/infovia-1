@@ -31,6 +31,7 @@ abstract final class ServiceCatalog {
       ],
       realWorldExample:
           'Riya, age 18, wants to open a bank account. She is eligible as a registered citizen, gathers her birth certificate, utility bill, and photo, submits the ID form at a service center, and uses the verified card for instant KYC.',
+      keywords: ['id', 'aadhaar', 'identity', 'kyc', 'passport', 'citizen', 'card'],
     ),
     ServiceItem(
       id: 'residence-certificate',
@@ -57,6 +58,7 @@ abstract final class ServiceCatalog {
       ],
       realWorldExample:
           'Arjun moved for college and lived in the city for 3 years. He qualifies as a continuous resident, uploads his ID, electricity bill, lease, and self-declaration, and receives a digital certificate for his local quota admission.',
+      keywords: ['residence', 'domicile', 'address', 'proof', 'certificate', 'local', 'lease'],
     ),
     ServiceItem(
       id: 'student-service',
@@ -83,6 +85,7 @@ abstract final class ServiceCatalog {
       ],
       realWorldExample:
           'Meera is a first-year B.Sc. student applying for a scholarship. She is eligible through active enrollment, submits her student ID, marksheet, income certificate, and bank passbook, and tracks approval online to receive tuition support.',
+      keywords: ['student', 'scholarship', 'college', 'school', 'education', 'bonafide', 'fees'],
     ),
     ServiceItem(
       id: 'health-scheme',
@@ -109,6 +112,7 @@ abstract final class ServiceCatalog {
       ],
       realWorldExample:
           'A family of four qualifies under public health norms. Using their ID proofs, ration card, income record, and mobile number, they enroll at a kiosk, download their health e-card, and receive cashless hospital care when needed.',
+      keywords: ['health', 'medical', 'hospital', 'insurance', 'cashless', 'scheme', 'ecard'],
     ),
   ];
 }

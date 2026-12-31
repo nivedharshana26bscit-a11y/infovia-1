@@ -346,6 +346,7 @@ class _OverviewTabState extends State<_OverviewTab> {
           item.eligibility.toLowerCase().contains(query) ||
           item.basicQualification.toLowerCase().contains(query) ||
           item.realWorldExample.toLowerCase().contains(query) ||
+          item.keywords.any((k) => k.toLowerCase().contains(query)) ||
           item.requiredDocuments.any((d) => d.toLowerCase().contains(query)) ||
           item.steps.any((s) => s.toLowerCase().contains(query));
     }).toList();

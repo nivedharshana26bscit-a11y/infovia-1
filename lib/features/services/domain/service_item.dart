@@ -15,6 +15,7 @@ class ServiceItem {
     required this.requiredDocuments,
     required this.steps,
     required this.realWorldExample,
+    this.keywords = const [],
   });
 
   final String id;
@@ -29,4 +30,5 @@ class ServiceItem {
   final List<String> requiredDocuments;
   final List<String> steps;
   final String realWorldExample;
+  final List<String> keywords;
 }
