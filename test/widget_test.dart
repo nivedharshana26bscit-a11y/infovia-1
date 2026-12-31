@@ -59,7 +59,15 @@ void main() {
     expect(find.text('Featured Information'), findsOneWidget);
     expect(find.text('Smart Workspace'), findsOneWidget);
 
-    // Search filters featured information cards
+    // Search filters featured information cards and deep service fields
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Search featured information...'),
+      'birth certificate',
+    );
+    await tester.pump();
+    expect(find.text('Identity Document'), findsOneWidget);
+    expect(find.text('Health Scheme'), findsNothing);
+
     await tester.enterText(
       find.widgetWithText(TextField, 'Search featured information...'),
       'Security',

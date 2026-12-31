@@ -338,7 +338,12 @@ class _OverviewTabState extends State<_OverviewTab> {
       if (query.isEmpty) return true;
       return item.title.toLowerCase().contains(query) ||
           item.category.toLowerCase().contains(query) ||
-          item.summary.toLowerCase().contains(query);
+          item.summary.toLowerCase().contains(query) ||
+          item.eligibility.toLowerCase().contains(query) ||
+          item.basicQualification.toLowerCase().contains(query) ||
+          item.realWorldExample.toLowerCase().contains(query) ||
+          item.requiredDocuments.any((d) => d.toLowerCase().contains(query)) ||
+          item.steps.any((s) => s.toLowerCase().contains(query));
     }).toList();
     final filteredFeatured = _featuredItems.where((item) {
       if (query.isEmpty) return true;
