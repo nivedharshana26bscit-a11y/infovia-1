@@ -29,6 +29,8 @@ abstract final class ServiceCatalog {
         'Submit your details at the nearest service center or portal.',
         'Track approval status and download the verified ID card.',
       ],
+      realWorldExample:
+          'Riya, age 18, wants to open a bank account. She is eligible as a registered citizen, gathers her birth certificate, utility bill, and photo, submits the ID form at a service center, and uses the verified card for instant KYC.',
     ),
     ServiceItem(
       id: 'residence-certificate',
@@ -53,6 +55,8 @@ abstract final class ServiceCatalog {
         'Attach the signed self-declaration and submit.',
         'Collect the digitally signed residence certificate once approved.',
       ],
+      realWorldExample:
+          'Arjun moved for college and lived in the city for 3 years. He qualifies as a continuous resident, uploads his ID, electricity bill, lease, and self-declaration, and receives a digital certificate for his local quota admission.',
     ),
     ServiceItem(
       id: 'student-service',
@@ -77,6 +81,8 @@ abstract final class ServiceCatalog {
         'Upload your academic and bank details clearly.',
         'Keep the reference number to track disbursement or approval.',
       ],
+      realWorldExample:
+          'Meera is a first-year B.Sc. student applying for a scholarship. She is eligible through active enrollment, submits her student ID, marksheet, income certificate, and bank passbook, and tracks approval online to receive tuition support.',
     ),
     ServiceItem(
       id: 'health-scheme',
@@ -101,6 +107,8 @@ abstract final class ServiceCatalog {
         'Receive approval SMS and download your health e-card.',
         'Present the e-card at empaneled hospitals for covered care.',
       ],
+      realWorldExample:
+          'A family of four qualifies under public health norms. Using their ID proofs, ration card, income record, and mobile number, they enroll at a kiosk, download their health e-card, and receive cashless hospital care when needed.',
     ),
   ];
 }

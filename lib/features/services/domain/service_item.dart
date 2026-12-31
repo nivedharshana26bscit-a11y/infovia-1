@@ -14,6 +14,7 @@ class ServiceItem {
     required this.basicQualification,
     required this.requiredDocuments,
     required this.steps,
+    required this.realWorldExample,
   });
 
   final String id;
@@ -27,4 +28,5 @@ class ServiceItem {
   final String basicQualification;
   final List<String> requiredDocuments;
   final List<String> steps;
+  final String realWorldExample;
 }
