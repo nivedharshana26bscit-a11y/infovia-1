@@ -1116,38 +1116,144 @@ class _QuizTab extends StatefulWidget {
 }
 
 class _QuizTabState extends State<_QuizTab> {
-  static const _questions = [
+  static const _categories = [
+    'All',
+    'Identity Document',
+    'Residence Certificate',
+    'Student Service',
+    'Health Scheme',
+  ];
+
+  static const _allQuestions = [
     _QuizQuestion(
-      question: 'Which widget adapts Infovia navigation on wide screens?',
-      options: ['NavigationRail', 'BottomSheet', 'TabBar', 'DrawerHeader'],
+      category: 'Identity Document',
+      question: 'Which document is commonly accepted as proof of date of birth?',
+      options: [
+        'Birth certificate or school record',
+        'Shopping receipt',
+        'Bus ticket',
+        'Library pass',
+      ],
       correctIndex: 0,
+      explanation:
+          'Official birth certificates, passports, or school records verify date of birth.',
     ),
     _QuizQuestion(
-      question: 'What practice protects stored user passwords?',
+      category: 'Identity Document',
+      question: 'What is the main purpose of an Identity Document?',
       options: [
-        'Plaintext storage',
-        'Salted hashing',
-        'Shortening passwords',
-        'Skipping validation',
+        'Only for library access',
+        'Primary official proof of identity for public & banking services',
+        'Only for utility billing',
+        'Replacing academic marksheets',
       ],
       correctIndex: 1,
+      explanation:
+          'It serves as trusted identity proof across banks, public portals, and schemes.',
     ),
     _QuizQuestion(
-      question: 'Which theme mode follows the device appearance setting?',
-      options: ['ThemeMode.light', 'ThemeMode.dark', 'ThemeMode.system', 'Auto'],
-      correctIndex: 2,
+      category: 'Residence Certificate',
+      question: 'Who is eligible for a Residence Certificate?',
+      options: [
+        'Short-term tourists',
+        'Individuals living continuously at the stated address',
+        'Anyone visiting for a weekend',
+        'Only business travelers',
+      ],
+      correctIndex: 1,
+      explanation:
+          'Continuous local stay with valid address proof is required.',
     ),
     _QuizQuestion(
-      question: 'Which builder helps create responsive column counts?',
-      options: ['LayoutBuilder', 'Opacity', 'ClipOval', 'Spacer'],
+      category: 'Residence Certificate',
+      question: 'Which record verifies address for a Residence Certificate?',
+      options: [
+        'Movie ticket',
+        'Electricity, water, or gas utility bill',
+        'Gym membership card',
+        'Coupon booklet',
+      ],
+      correctIndex: 1,
+      explanation:
+          'Recent utility bills, lease agreements, or tax receipts prove residential address.',
+    ),
+    _QuizQuestion(
+      category: 'Student Service',
+      question: 'Which document confirms active student enrollment?',
+      options: [
+        'Valid student ID card or bonafide letter',
+        'Grocery invoice',
+        'Boarding pass',
+        'Warranty card',
+      ],
       correctIndex: 0,
+      explanation:
+          'A student ID or bonafide enrollment letter verifies active institution status.',
+    ),
+    _QuizQuestion(
+      category: 'Student Service',
+      question: 'Why is a bank passbook front page often requested for scholarships?',
+      options: [
+        'For printing photos',
+        'For direct benefit transfer of aid',
+        'For library fines',
+        'For attendance tracking',
+      ],
+      correctIndex: 1,
+      explanation:
+          'Scholarship disbursements are typically transferred directly to the student bank account.',
+    ),
+    _QuizQuestion(
+      category: 'Health Scheme',
+      question: 'What key benefit do empaneled hospitals provide under a Health Scheme?',
+      options: [
+        'Free travel tickets',
+        'Cashless covered hospitalization',
+        'Utility bill discounts',
+        'Exam fee waivers',
+      ],
+      correctIndex: 1,
+      explanation:
+          'Eligible beneficiaries can present their health e-card for covered cashless care.',
+    ),
+    _QuizQuestion(
+      category: 'Health Scheme',
+      question: 'Why is an active mobile number needed during Health Scheme enrollment?',
+      options: [
+        'For OTP verification and e-card notifications',
+        'For social media updates',
+        'For retail discounts',
+        'For weather alerts',
+      ],
+      correctIndex: 0,
+      explanation:
+          'An active mobile number is used for OTP checks and approval SMS updates.',
     ),
   ];
 
+  String _selectedCategory = 'All';
   int _currentIndex = 0;
   int _score = 0;
   int? _selectedOption;
   bool _completed = false;
+
+  List<_QuizQuestion> get _questions {
+    if (_selectedCategory == 'All') return _allQuestions;
+    return _allQuestions
+        .where((q) => q.category == _selectedCategory)
+        .toList();
+  }
+
+  void _changeCategory(String category) {
+    if (_selectedCategory == category) return;
+    setState(() {
+      _selectedCategory = category;
+      _currentIndex = 0;
+      _score = 0;
+      _selectedOption = null;
+      _completed = false;
+    });
+  }
 
   void _selectOption(int index) {
     if (_selectedOption != null) return;
@@ -1182,6 +1288,8 @@ class _QuizTabState extends State<_QuizTab> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final questions = _questions;
+    final current = questions[_currentIndex];
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -1194,10 +1302,26 @@ class _QuizTabState extends State<_QuizTab> {
               Text('Quick Quiz', style: theme.textTheme.headlineMedium),
               const SizedBox(height: 6),
               Text(
-                'Test your knowledge of Infovia concepts.',
+                'Practice multiple-choice questions across all four public service categories.',
                 style: theme.textTheme.bodyMedium,
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 16),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final cat in _categories) ...[
+                      ChoiceChip(
+                        label: Text(cat),
+                        selected: _selectedCategory == cat,
+                        onSelected: (_) => _changeCategory(cat),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
               if (_completed)
                 Card(
                   child: Padding(
@@ -1223,7 +1347,7 @@ class _QuizTabState extends State<_QuizTab> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'You scored $_score out of ${_questions.length}.',
+                          'You scored $_score out of ${questions.length} (${((_score / questions.length) * 100).round()}%).',
                           style: theme.textTheme.bodyLarge,
                         ),
                         const SizedBox(height: 22),
@@ -1238,14 +1362,26 @@ class _QuizTabState extends State<_QuizTab> {
                 )
               else ...[
                 LinearProgressIndicator(
-                  value: (_currentIndex + 1) / _questions.length,
+                  value: (_currentIndex + 1) / questions.length,
                   borderRadius: BorderRadius.circular(999),
                   minHeight: 6,
                 ),
                 const SizedBox(height: 10),
-                Text(
-                  'Question ${_currentIndex + 1} of ${_questions.length}',
-                  style: theme.textTheme.labelMedium,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Question ${_currentIndex + 1} of ${questions.length}',
+                        style: theme.textTheme.labelMedium,
+                      ),
+                    ),
+                    Text(
+                      current.category,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 14),
                 Card(
@@ -1255,29 +1391,40 @@ class _QuizTabState extends State<_QuizTab> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          _questions[_currentIndex].question,
+                          current.question,
                           style: theme.textTheme.titleMedium,
                         ),
                         const SizedBox(height: 18),
-                        for (var i = 0;
-                            i < _questions[_currentIndex].options.length;
-                            i++) ...[
+                        for (var i = 0; i < current.options.length; i++) ...[
                           if (i > 0) const SizedBox(height: 10),
                           _OptionTile(
-                            label: _questions[_currentIndex].options[i],
+                            label: current.options[i],
                             isSelected: _selectedOption == i,
-                            isCorrect:
-                                i == _questions[_currentIndex].correctIndex,
+                            isCorrect: i == current.correctIndex,
                             showResult: _selectedOption != null,
                             onTap: () => _selectOption(i),
                           ),
                         ],
                         if (_selectedOption != null) ...[
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 14),
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary.withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              current.explanation,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurface,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
                           FilledButton(
                             onPressed: _nextQuestion,
                             child: Text(
-                              _currentIndex + 1 >= _questions.length
+                              _currentIndex + 1 >= questions.length
                                   ? 'View Score'
                                   : 'Next Question',
                             ),
@@ -1298,14 +1445,18 @@ class _QuizTabState extends State<_QuizTab> {
 
 class _QuizQuestion {
   const _QuizQuestion({
+    required this.category,
     required this.question,
     required this.options,
     required this.correctIndex,
+    required this.explanation,
   });
 
+  final String category;
   final String question;
   final List<String> options;
   final int correctIndex;
+  final String explanation;
 }
 
 class _OptionTile extends StatelessWidget {
