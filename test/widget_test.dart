@@ -39,6 +39,7 @@ void main() {
     expect(find.text('Health Scheme'), findsOneWidget);
     expect(find.textContaining('Eligibility:'), findsNWidgets(4));
     expect(find.textContaining('Qualification:'), findsNWidgets(4));
+    expect(find.text('APPLICATION STEPS'), findsNWidgets(4));
 
     // Navigate to Identity Document detailed page and verify sections
     await tester.ensureVisible(find.text('Identity Document'));
