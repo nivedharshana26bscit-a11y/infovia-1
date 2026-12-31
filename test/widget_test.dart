@@ -30,8 +30,20 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Sign In'));
     await tester.pumpAndSettle(const Duration(seconds: 1));
 
-    // Arrives at HomeScreen
-    expect(find.text('Welcome to ${AppConstants.appName}'), findsOneWidget);
+    // Arrives at HomeScreen with personalized welcome, search & featured cards
+    expect(find.text('Welcome, Infovia Demo'), findsOneWidget);
+    expect(find.text('Quick Navigation'), findsOneWidget);
+    expect(find.text('Featured Information'), findsOneWidget);
+    expect(find.text('Smart Workspace'), findsOneWidget);
+
+    // Search filters featured information cards
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Search featured information...'),
+      'Security',
+    );
+    await tester.pump();
+    expect(find.text('Secure Access'), findsOneWidget);
+    expect(find.text('Smart Workspace'), findsNothing);
   });
 
   testWidgets('Forgot password and registration navigation work',

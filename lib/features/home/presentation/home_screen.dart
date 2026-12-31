@@ -58,8 +58,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
         final page = switch (_selectedIndex) {
           0 => _OverviewTab(
+              userName: widget.authService.currentUser?.name ?? 'User',
               onExploreTap: () => _onDestinationSelected(1),
               onSettingsTap: () => _onDestinationSelected(2),
+              onToggleTheme: () {
+                final next = Theme.of(context).brightness == Brightness.dark
+                    ? ThemeMode.light
+                    : ThemeMode.dark;
+                widget.onThemeModeChanged(next);
+              },
             ),
           1 => const _ExploreTab(),
           _ => _SettingsTab(
@@ -169,18 +176,129 @@ class _NavDestination {
   final IconData selectedIcon;
 }
 
-class _OverviewTab extends StatelessWidget {
+class _OverviewTab extends StatefulWidget {
   const _OverviewTab({
+    required this.userName,
     required this.onExploreTap,
     required this.onSettingsTap,
+    required this.onToggleTheme,
   });
 
+  final String userName;
   final VoidCallback onExploreTap;
   final VoidCallback onSettingsTap;
+  final VoidCallback onToggleTheme;
+
+  @override
+  State<_OverviewTab> createState() => _OverviewTabState();
+}
+
+class _OverviewTabState extends State<_OverviewTab> {
+  final _searchController = TextEditingController();
+  String _searchQuery = '';
+
+  static const _featuredItems = [
+    _FeaturedInfo(
+      title: 'Smart Workspace',
+      category: 'Featured',
+      summary:
+          'Organize projects, insights, and resources from a single unified dashboard.',
+      icon: Icons.workspaces_outline,
+      color: AppColors.primary,
+    ),
+    _FeaturedInfo(
+      title: 'Real-Time Clarity',
+      category: 'Insights',
+      summary:
+          'Track key metrics and trends cleanly with high-contrast visual cards.',
+      icon: Icons.insights_rounded,
+      color: AppColors.secondary,
+    ),
+    _FeaturedInfo(
+      title: 'Adaptive Design',
+      category: 'Interface',
+      summary:
+          'Consistent colors, typography, and icons tailored for mobile and desktop.',
+      icon: Icons.view_quilt_outlined,
+      color: AppColors.accent,
+    ),
+    _FeaturedInfo(
+      title: 'Secure Access',
+      category: 'Security',
+      summary:
+          'Protected account flow with form validation and salted password hashing.',
+      icon: Icons.shield_outlined,
+      color: AppColors.violet,
+    ),
+  ];
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _showDetailSheet(BuildContext context, _FeaturedInfo item) {
+    final theme = Theme.of(context);
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: item.color.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(item.icon, color: item.color, size: 22),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(item.title, style: theme.textTheme.titleMedium),
+                        Text(item.category, style: theme.textTheme.labelSmall),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Text(item.summary, style: theme.textTheme.bodyLarge),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Got it'),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final query = _searchQuery.trim().toLowerCase();
+    final filteredFeatured = _featuredItems.where((item) {
+      if (query.isEmpty) return true;
+      return item.title.toLowerCase().contains(query) ||
+          item.category.toLowerCase().contains(query) ||
+          item.summary.toLowerCase().contains(query);
+    }).toList();
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -191,9 +309,166 @@ class _OverviewTab extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _HeroBanner(
-                onExploreTap: onExploreTap,
-                onSettingsTap: onSettingsTap,
+                userName: widget.userName,
+                onExploreTap: widget.onExploreTap,
+                onSettingsTap: widget.onSettingsTap,
               ),
+              const SizedBox(height: 20),
+              TextField(
+                controller: _searchController,
+                onChanged: (value) => setState(() => _searchQuery = value),
+                decoration: InputDecoration(
+                  hintText: 'Search featured information...',
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: _searchQuery.isNotEmpty
+                      ? IconButton(
+                          tooltip: 'Clear search',
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _searchQuery = '');
+                          },
+                        )
+                      : null,
+                ),
+              ),
+              const SizedBox(height: 22),
+              Text('Quick Navigation', style: theme.textTheme.titleMedium),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  ActionChip(
+                    avatar: const Icon(Icons.explore_outlined, size: 18),
+                    label: const Text('Explore'),
+                    onPressed: widget.onExploreTap,
+                  ),
+                  ActionChip(
+                    avatar: const Icon(Icons.tune_outlined, size: 18),
+                    label: const Text('Settings'),
+                    onPressed: widget.onSettingsTap,
+                  ),
+                  ActionChip(
+                    avatar: Icon(
+                      theme.brightness == Brightness.dark
+                          ? Icons.light_mode_outlined
+                          : Icons.dark_mode_outlined,
+                      size: 18,
+                    ),
+                    label: Text(
+                      theme.brightness == Brightness.dark
+                          ? 'Light Mode'
+                          : 'Dark Mode',
+                    ),
+                    onPressed: widget.onToggleTheme,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 26),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Featured Information',
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: widget.onExploreTap,
+                    child: const Text('See all'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              if (filteredFeatured.isEmpty)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Center(
+                      child: Text(
+                        'No featured information matches "$_searchQuery".',
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    ),
+                  ),
+                )
+              else
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final columns = constraints.maxWidth >= 820
+                        ? 2
+                        : 1;
+                    const spacing = 12.0;
+                    final width =
+                        (constraints.maxWidth - spacing * (columns - 1)) /
+                            columns;
+
+                    return Wrap(
+                      spacing: spacing,
+                      runSpacing: spacing,
+                      children: [
+                        for (final item in filteredFeatured)
+                          SizedBox(
+                            width: width,
+                            child: Card(
+                              clipBehavior: Clip.antiAlias,
+                              child: InkWell(
+                                onTap: () => _showDetailSheet(context, item),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(18),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.all(11),
+                                        decoration: BoxDecoration(
+                                          color: item.color
+                                              .withValues(alpha: 0.12),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                        child: Icon(
+                                          item.icon,
+                                          color: item.color,
+                                          size: 22,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 14),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              item.category.toUpperCase(),
+                                              style: theme.textTheme.labelSmall
+                                                  ?.copyWith(color: item.color),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              item.title,
+                                              style: theme.textTheme.titleSmall,
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              item.summary,
+                                              style: theme.textTheme.bodyMedium,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
+                ),
               const SizedBox(height: 28),
               Text('Workspace Summary', style: theme.textTheme.titleMedium),
               const SizedBox(height: 12),
@@ -250,34 +525,6 @@ class _OverviewTab extends StatelessWidget {
                   );
                 },
               ),
-              const SizedBox(height: 28),
-              Text('Core Capabilities', style: theme.textTheme.titleMedium),
-              const SizedBox(height: 12),
-              const _FeatureListCard(
-                items: [
-                  _FeatureItem(
-                    icon: Icons.palette_outlined,
-                    title: 'Unified Color System',
-                    subtitle:
-                        'Brand, neutral, and semantic tokens balanced for both light and dark surfaces.',
-                    color: AppColors.primary,
-                  ),
-                  _FeatureItem(
-                    icon: Icons.text_fields_rounded,
-                    title: 'Structured Typography',
-                    subtitle:
-                        'Consistent display, heading, body, and label hierarchy across every screen.',
-                    color: AppColors.secondary,
-                  ),
-                  _FeatureItem(
-                    icon: Icons.view_quilt_outlined,
-                    title: 'Responsive Layouts',
-                    subtitle:
-                        'Seamlessly adapts between mobile bottom navigation and desktop side rails.',
-                    color: AppColors.accent,
-                  ),
-                ],
-              ),
             ],
           ),
         ),
@@ -286,12 +533,30 @@ class _OverviewTab extends StatelessWidget {
   }
 }
 
+class _FeaturedInfo {
+  const _FeaturedInfo({
+    required this.title,
+    required this.category,
+    required this.summary,
+    required this.icon,
+    required this.color,
+  });
+
+  final String title;
+  final String category;
+  final String summary;
+  final IconData icon;
+  final Color color;
+}
+
 class _HeroBanner extends StatelessWidget {
   const _HeroBanner({
+    required this.userName,
     required this.onExploreTap,
     required this.onSettingsTap,
   });
 
+  final String userName;
   final VoidCallback onExploreTap;
   final VoidCallback onSettingsTap;
 
@@ -322,7 +587,7 @@ class _HeroBanner extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            'Welcome to ${AppConstants.appName}',
+            'Welcome, $userName',
             style: theme.textTheme.displaySmall?.copyWith(color: Colors.white),
           ),
           const SizedBox(height: 8),
@@ -360,62 +625,6 @@ class _HeroBanner extends StatelessWidget {
               ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FeatureItem {
-  const _FeatureItem({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.color,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final Color color;
-}
-
-class _FeatureListCard extends StatelessWidget {
-  const _FeatureListCard({required this.items});
-
-  final List<_FeatureItem> items;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      child: Column(
-        children: [
-          for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) const Divider(indent: 64),
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 18,
-                vertical: 10,
-              ),
-              leading: Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: items[i].color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(items[i].icon, color: items[i].color, size: 22),
-              ),
-              title: Text(items[i].title, style: theme.textTheme.titleSmall),
-              subtitle: Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  items[i].subtitle,
-                  style: theme.textTheme.bodyMedium,
-                ),
-              ),
-            ),
-          ],
         ],
       ),
     );
